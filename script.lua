@@ -1,6 +1,4 @@
--- dang van an - Bee Swarm Simulator Script (Luau)
--- Ho tro: TIENG VIET / ENGLISH | Co nut thu gon/mo menu | Guard chong loop treo
-
+-- dang van an - Horizontal Tabbed UI (VI / EN)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -8,13 +6,9 @@ local VirtualInputManager = game:GetService("VirtualInputManager")
 
 local LocalPlayer = Players.LocalPlayer
 
--- ============================================================================
--- 1. CAU HINH CHINH (CHINH SUA CAC GIA TRI PHU THUOC BAN GAME O DAY)
--- ============================================================================
 local Config = {
     Language = "VI", -- "VI" | "EN"
     MenuTitle = "dang van an",
-
     Toggles = {
         AutoFarm = false,
         AutoConvertOnFull = true,
@@ -23,18 +17,16 @@ local Config = {
         AutoBuyItems = false,
         AutoBuyEggs = false,
     },
-
     Settings = {
-        SelectedField = "Sunflower Field", -- CHUA XAC NHAN: ten field tren build thuc te
-        SelectedBoss = "King Beetle",      -- CHUA XAC NHAN: ten boss tren build thuc te
-        SelectedItems = {},                -- Danh sach item muon mua khi du tien
-        SelectedEggs = {},                 -- Danh sach trung ong muon mua khi du tien
-        BagFullThreshold = 0.95,           -- 95% suc chua tui
+        SelectedField = "Sunflower Field", -- CHUA XAC NHAN
+        SelectedBoss = "King Beetle",      -- CHUA XAC NHAN
+        SelectedItems = {},
+        SelectedEggs = {},
+        BagFullThreshold = 0.95,
         LoopDelay = 0.35,
         MoveSpeed = 65,
     },
-
-    -- CHUA XAC NHAN: Gan Remote sau khi bat RemoteSpy va thao tac thu cong 1 lan
+    -- CHUA XAC NHAN: Dien remote/path tu script goc hoac RemoteSpy/Explorer
     Remotes = {
         ConvertHoney = nil,
         AcceptQuest = nil,
@@ -42,8 +34,6 @@ local Config = {
         BuyItem = nil,
         BuyEgg = nil,
     },
-
-    -- CHUA XAC NHAN: Gan Path trong workspace sau khi soi Explorer / Dex
     Paths = {
         FieldsFolder = nil,
         MonstersFolder = nil,
@@ -51,147 +41,133 @@ local Config = {
     },
 }
 
--- ============================================================================
--- 2. TU DIEN SONG NGU (TIENG VIET / ENGLISH)
--- ============================================================================
 local Locale = {
     VI = {
-        Title = "dang van an",
+        TabFarm = "Farm & Túi",
+        TabCombatQuest = "Boss & Quest",
+        TabShop = "Mua Đồ & Trứng",
+        TabConfig = "Cài Đặt",
         LangBtn = "VI / EN",
-        ToggleHide = "Thu gọn",
-        ToggleShow = "Mở menu",
+        Hide = "Ẩn",
+        Show = "dang van an",
         AutoFarm = "Tự động farm cày",
         AutoConvert = "Tự động xả túi khi đầy",
         AutoBoss = "Tự động farm Boss",
-        AutoQuest = "Tự động nhận, làm & trả nhiệm vụ",
-        AutoBuyItems = "Tự động mua đồ đã chọn khi đủ tiền",
+        AutoQuest = "Tự động nhận, làm & trả quest",
+        AutoBuyItems = "Tự động mua đồ khi đủ tiền",
         AutoBuyEggs = "Tự động mua trứng ong khi đủ tiền",
-        FieldLabel = "Bãi farm (nhập tên bãi):",
-        BossLabel = "Boss mục tiêu (nhập tên boss):",
+        FieldLabel = "Tên bãi farm:",
+        BossLabel = "Tên boss mục tiêu:",
         ItemsLabel = "Món đồ muốn mua (cách nhau dấu phẩy):",
         EggsLabel = "Trứng ong muốn mua (cách nhau dấu phẩy):",
-        StatusPrefix = "Trạng thái: ",
-        Idle = "Đang chờ bật tính năng",
-        Farming = "Đang farm tại: ",
-        Converting = "Túi đầy -> Đang chuyển mật / thu hoạch",
-        FightingBoss = "Đang đánh Boss: ",
-        HandlingQuest = "Đang xử lý nhiệm vụ",
-        Buying = "Đang kiểm tra tiền & tự động mua",
+        Status = "Trạng thái: ",
+        Idle = "Đang chờ",
+        Farming = "Đang farm: ",
+        Converting = "Túi đầy -> Đang chuyển mật",
+        FightingBoss = "Đang đánh boss: ",
+        HandlingQuest = "Đang làm/trả nhiệm vụ",
+        Buying = "Đang kiểm tra tiền & mua",
         StopAll = "Tắt tất cả",
     },
     EN = {
-        Title = "dang van an",
+        TabFarm = "Farm & Bag",
+        TabCombatQuest = "Boss & Quest",
+        TabShop = "Items & Eggs",
+        TabConfig = "Settings",
         LangBtn = "EN / VI",
-        ToggleHide = "Minimize",
-        ToggleShow = "Open Menu",
+        Hide = "Hide",
+        Show = "dang van an",
         AutoFarm = "Auto Farm Pollen",
-        AutoConvert = "Auto Convert When Bag Full",
+        AutoConvert = "Auto Convert On Full",
         AutoBoss = "Auto Farm Boss",
-        AutoQuest = "Auto Accept, Farm & Turn In Quests",
-        AutoBuyItems = "Auto Buy Selected Items When Affordable",
-        AutoBuyEggs = "Auto Buy Selected Bee Eggs When Affordable",
-        FieldLabel = "Target Field (enter field name):",
-        BossLabel = "Target Boss (enter boss name):",
+        AutoQuest = "Auto Accept, Farm & Turn In",
+        AutoBuyItems = "Auto Buy Items When Affordable",
+        AutoBuyEggs = "Auto Buy Bee Eggs When Affordable",
+        FieldLabel = "Target Field:",
+        BossLabel = "Target Boss:",
         ItemsLabel = "Items to buy (comma-separated):",
         EggsLabel = "Bee eggs to buy (comma-separated):",
-        StatusPrefix = "Status: ",
+        Status = "Status: ",
         Idle = "Idle",
-        Farming = "Farming field: ",
-        Converting = "Bag full -> Converting honey",
-        FightingBoss = "Engaging boss: ",
-        HandlingQuest = "Processing quests",
-        Buying = "Checking balance & auto-buying",
+        Farming = "Farming: ",
+        Converting = "Bag full -> Converting",
+        FightingBoss = "Fighting boss: ",
+        HandlingQuest = "Handling quest",
+        Buying = "Checking balance & buying",
         StopAll = "Stop All",
     },
 }
 
 local function T(key)
-    local dict = Locale[Config.Language] or Locale.VI
-    return dict[key] or key
+    local d = Locale[Config.Language] or Locale.VI
+    return d[key] or key
 end
 
--- ============================================================================
--- 3. HAM HO TRO NHAN VAT, TUI DO, TIEN TE VA DIEU HUONG
--- ============================================================================
-local function getCharacter()
-    return LocalPlayer.Character
+local function parseNumberText(txt)
+    local cleaned = tostring(txt or ""):gsub("[^%d%.]", "")
+    return tonumber(cleaned)
 end
 
-local function getHRP()
-    local char = getCharacter()
-    return char and char:FindFirstChild("HumanoidRootPart")
-end
-
-local function getHumanoid()
-    local char = getCharacter()
-    return char and char:FindFirstChildOfClass("Humanoid")
-end
-
--- CHUA XAC NHAN: Xac minh ten stat Pollen / Capacity tren build game dang chay
+-- Doc suc chua tui tu stat neu co, hoac doc truc tiep label dang hien "Bui X/Y" tren PlayerGui
 local function getBagStatus()
     local stats = LocalPlayer:FindFirstChild("CoreStats") or LocalPlayer:FindFirstChild("leaderstats")
     local pollenVal = stats and (stats:FindFirstChild("Pollen") or stats:FindFirstChild("Bag"))
     local capVal = stats and (stats:FindFirstChild("Capacity") or stats:FindFirstChild("MaxBag"))
-
     if pollenVal and capVal and typeof(pollenVal.Value) == "number" and typeof(capVal.Value) == "number" and capVal.Value > 0 then
         local ratio = pollenVal.Value / capVal.Value
         return ratio, ratio >= Config.Settings.BagFullThreshold
     end
 
+    local pg = LocalPlayer:FindFirstChild("PlayerGui")
+    if pg then
+        for _, obj in ipairs(pg:GetDescendants()) do
+            if obj:IsA("TextLabel") and typeof(obj.Text) == "string" then
+                local curStr, maxStr = obj.Text:match("([%d,%.]+)%s*/%s*([%d,%.]+)")
+                local curN = parseNumberText(curStr)
+                local maxN = parseNumberText(maxStr)
+                if curN and maxN and maxN > 0 and maxN >= 100 then
+                    local ratio = curN / maxN
+                    return ratio, ratio >= Config.Settings.BagFullThreshold
+                end
+            end
+        end
+    end
     return 0, false
 end
 
--- CHUA XAC NHAN: Xac minh ten stat tien te tren build game dang chay
-local function getCurrencyAmount(currencyName)
-    local stats = LocalPlayer:FindFirstChild("CoreStats") or LocalPlayer:FindFirstChild("leaderstats")
-    if not stats then
-        return nil
-    end
-    if currencyName and stats:FindFirstChild(currencyName) then
-        local v = stats[currencyName]
-        if typeof(v.Value) == "number" then
-            return v.Value
-        end
-    end
-    for _, child in ipairs(stats:GetChildren()) do
-        if child:IsA("ValueBase") and typeof(child.Value) == "number" then
-            return child.Value
-        end
-    end
-    return nil
+local function getHRP()
+    local c = LocalPlayer.Character
+    return c and c:FindFirstChild("HumanoidRootPart")
 end
 
-local function moveToCFrame(targetCFrame)
+local function getHumanoid()
+    local c = LocalPlayer.Character
+    return c and c:FindFirstChildOfClass("Humanoid")
+end
+
+local function moveToCFrame(cf)
     local hrp = getHRP()
     local hum = getHumanoid()
     if not hrp or not hum or hum.Health <= 0 then
         return false
     end
-
-    local dist = (hrp.Position - targetCFrame.Position).Magnitude
+    local dist = (hrp.Position - cf.Position).Magnitude
     if dist < 4 then
         return true
     end
-
-    local duration = math.clamp(dist / math.max(Config.Settings.MoveSpeed, 16), 0.05, 2.5)
-    local tween = TweenService:Create(hrp, TweenInfo.new(duration, Enum.EasingStyle.Linear), {
-        CFrame = targetCFrame + Vector3.new(0, 3, 0),
-    })
-    tween:Play()
-    tween.Completed:Wait()
+    local dur = math.clamp(dist / math.max(Config.Settings.MoveSpeed, 16), 0.05, 2.2)
+    local tw = TweenService:Create(hrp, TweenInfo.new(dur, Enum.EasingStyle.Linear), { CFrame = cf + Vector3.new(0, 3, 0) })
+    tw:Play()
+    tw.Completed:Wait()
     return true
 end
 
-local function pulseToolCollection()
-    local char = getCharacter()
-    if char then
-        local tool = char:FindFirstChildOfClass("Tool")
-        if tool and typeof(tool.Activate) == "function" then
-            pcall(function()
-                tool:Activate()
-            end)
-            return
-        end
+local function pulseTool()
+    local c = LocalPlayer.Character
+    local tool = c and c:FindFirstChildOfClass("Tool")
+    if tool and typeof(tool.Activate) == "function" then
+        pcall(function() tool:Activate() end)
+        return
     end
     pcall(function()
         VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, game, 0)
@@ -200,392 +176,371 @@ local function pulseToolCollection()
     end)
 end
 
-local function safeFireOrInvoke(remoteObj, ...)
-    if not remoteObj then
-        return false, "NIL_REMOTE"
+local function safeRemote(rem, ...)
+    if not rem then return false end
+    if rem:IsA("RemoteEvent") then
+        return pcall(function(...) rem:FireServer(...) end, ...)
+    elseif rem:IsA("RemoteFunction") then
+        return pcall(function(...) rem:InvokeServer(...) end, ...)
     end
-    if remoteObj:IsA("RemoteEvent") then
-        local ok, err = pcall(function(...)
-            remoteObj:FireServer(...)
-        end, ...)
-        return ok, err
-    elseif remoteObj:IsA("RemoteFunction") then
-        local ok, res = pcall(function(...)
-            return remoteObj:InvokeServer(...)
-        end, ...)
-        return ok, res
-    end
-    return false, "INVALID_REMOTE_TYPE"
+    return false
 end
 
--- ============================================================================
--- 4. CAC BUOC XU LY NGHIEP VU
--- ============================================================================
 local StatusText = T("Idle")
-local function setStatus(msg)
-    StatusText = msg
-end
+local function setStatus(m) StatusText = m end
 
-local function stepAutoConvert()
+local function stepConvert()
     setStatus(T("Converting"))
     if Config.Remotes.ConvertHoney then
-        safeFireOrInvoke(Config.Remotes.ConvertHoney)
+        safeRemote(Config.Remotes.ConvertHoney)
     end
-    local spawnPos = LocalPlayer:FindFirstChild("SpawnLocation") or workspace:FindFirstChild("Hive")
-    if spawnPos and spawnPos:IsA("BasePart") then
-        moveToCFrame(spawnPos.CFrame)
+    local hive = workspace:FindFirstChild("Hive") or LocalPlayer:FindFirstChild("SpawnLocation")
+    if hive and hive:IsA("BasePart") then
+        moveToCFrame(hive.CFrame)
     end
-    task.wait(0.6)
+    task.wait(0.5)
 end
 
-local function stepAutoFarm()
+local function stepFarm()
     local _, isFull = getBagStatus()
     if Config.Toggles.AutoConvertOnFull and isFull then
-        stepAutoConvert()
+        stepConvert()
         return
     end
-
     setStatus(T("Farming") .. tostring(Config.Settings.SelectedField))
-    local fieldsFolder = Config.Paths.FieldsFolder
-    local targetField = fieldsFolder and fieldsFolder:FindFirstChild(Config.Settings.SelectedField)
-
-    if targetField and targetField:IsA("BasePart") then
-        moveToCFrame(targetField.CFrame)
-    elseif targetField and targetField.PrimaryPart then
-        moveToCFrame(targetField.PrimaryPart.CFrame)
+    local folder = Config.Paths.FieldsFolder
+    local field = folder and folder:FindFirstChild(Config.Settings.SelectedField)
+    if field and field:IsA("BasePart") then
+        moveToCFrame(field.CFrame)
+    elseif field and field.PrimaryPart then
+        moveToCFrame(field.PrimaryPart.CFrame)
     end
-
-    pulseToolCollection()
+    pulseTool()
 end
 
-local function stepAutoBoss()
+local function stepBoss()
     setStatus(T("FightingBoss") .. tostring(Config.Settings.SelectedBoss))
-    local monstersFolder = Config.Paths.MonstersFolder
-    local bossObj = monstersFolder and monstersFolder:FindFirstChild(Config.Settings.SelectedBoss, true)
-    if not bossObj then
-        return
-    end
-
-    local bossPart = bossObj:IsA("BasePart") and bossObj or (bossObj:IsA("Model") and (bossObj.PrimaryPart or bossObj:FindFirstChildWhichIsA("BasePart")))
-    if bossPart then
-        moveToCFrame(bossPart.CFrame * CFrame.new(0, 0, 6))
-        pulseToolCollection()
+    local folder = Config.Paths.MonstersFolder
+    local boss = folder and folder:FindFirstChild(Config.Settings.SelectedBoss, true)
+    if not boss then return end
+    local part = boss:IsA("BasePart") and boss or (boss:IsA("Model") and (boss.PrimaryPart or boss:FindFirstChildWhichIsA("BasePart")))
+    if part then
+        moveToCFrame(part.CFrame * CFrame.new(0, 0, 6))
+        pulseTool()
     end
 end
 
-local function stepAutoQuest()
+local function stepQuest()
     setStatus(T("HandlingQuest"))
-    if Config.Remotes.AcceptQuest then
-        safeFireOrInvoke(Config.Remotes.AcceptQuest)
-    end
-    if not Config.Toggles.AutoFarm then
-        stepAutoFarm()
-    end
-    if Config.Remotes.CompleteQuest then
-        safeFireOrInvoke(Config.Remotes.CompleteQuest)
-    end
+    if Config.Remotes.AcceptQuest then safeRemote(Config.Remotes.AcceptQuest) end
+    if not Config.Toggles.AutoFarm then stepFarm() end
+    if Config.Remotes.CompleteQuest then safeRemote(Config.Remotes.CompleteQuest) end
 end
 
-local function parseCsvList(rawText)
-    local out = {}
-    for token in string.gmatch(tostring(rawText or ""), "[^,]+") do
-        local cleaned = token:match("^%s*(.-)%s*$")
-        if cleaned ~= "" then
-            table.insert(out, cleaned)
-        end
+local function parseCsv(raw)
+    local res = {}
+    for item in string.gmatch(tostring(raw or ""), "[^,]+") do
+        local s = item:match("^%s*(.-)%s*$")
+        if s ~= "" then table.insert(res, s) end
     end
-    return out
+    return res
 end
 
-local function stepAutoBuyList(listTable, remoteObj)
-    if #listTable == 0 then
-        return
-    end
-    local balance = getCurrencyAmount()
-    if not remoteObj or balance == nil or balance <= 0 then
-        return
-    end
-
+local function stepBuy(list, rem)
+    if #list == 0 or not rem then return end
     setStatus(T("Buying"))
-    for _, itemName in ipairs(listTable) do
-        safeFireOrInvoke(remoteObj, itemName)
+    for _, name in ipairs(list) do
+        safeRemote(rem, name)
         task.wait(0.2)
     end
 end
 
--- ============================================================================
--- 5. VONG LAP DIEU PHOI
--- ============================================================================
-local isRunningLoop = false
-
+local busy = false
 task.spawn(function()
     while true do
-        local anyEnabled = Config.Toggles.AutoFarm
-            or Config.Toggles.AutoBoss
-            or Config.Toggles.AutoQuest
-            or Config.Toggles.AutoBuyItems
-            or Config.Toggles.AutoBuyEggs
-
-        if anyEnabled and not isRunningLoop then
-            isRunningLoop = true
+        local active = Config.Toggles.AutoFarm or Config.Toggles.AutoBoss or Config.Toggles.AutoQuest
+            or Config.Toggles.AutoBuyItems or Config.Toggles.AutoBuyEggs
+        if active and not busy then
+            busy = true
             local ok, err = pcall(function()
-                if Config.Toggles.AutoFarm then
-                    stepAutoFarm()
-                end
-                if Config.Toggles.AutoBoss then
-                    stepAutoBoss()
-                end
-                if Config.Toggles.AutoQuest then
-                    stepAutoQuest()
-                end
-                if Config.Toggles.AutoBuyItems then
-                    stepAutoBuyList(Config.Settings.SelectedItems, Config.Remotes.BuyItem)
-                end
-                if Config.Toggles.AutoBuyEggs then
-                    stepAutoBuyList(Config.Settings.SelectedEggs, Config.Remotes.BuyEgg)
-                end
+                if Config.Toggles.AutoFarm then stepFarm() end
+                if Config.Toggles.AutoBoss then stepBoss() end
+                if Config.Toggles.AutoQuest then stepQuest() end
+                if Config.Toggles.AutoBuyItems then stepBuy(Config.Settings.SelectedItems, Config.Remotes.BuyItem) end
+                if Config.Toggles.AutoBuyEggs then stepBuy(Config.Settings.SelectedEggs, Config.Remotes.BuyEgg) end
             end)
-            if not ok then
-                setStatus("Error: " .. tostring(err))
-            end
-            isRunningLoop = false
-        elseif not anyEnabled then
+            if not ok then setStatus("Err: " .. tostring(err)) end
+            busy = false
+        elseif not active then
             setStatus(T("Idle"))
         end
-
         task.wait(Config.Settings.LoopDelay)
     end
 end)
 
--- ============================================================================
--- 6. GIAO DIEN MENU "dang van an"
--- ============================================================================
-local function buildMenu()
-    local playerGui = LocalPlayer:WaitForChild("PlayerGui")
-    local existing = playerGui:FindFirstChild("DangVanAnMenu")
-    if existing then
-        existing:Destroy()
-    end
+local function buildHorizontalTabbedUI()
+    local pg = LocalPlayer:WaitForChild("PlayerGui")
+    local old = pg:FindFirstChild("DangVanAnHorizontalUI")
+    if old then old:Destroy() end
 
     local gui = Instance.new("ScreenGui")
-    gui.Name = "DangVanAnMenu"
+    gui.Name = "DangVanAnHorizontalUI"
     gui.ResetOnSpawn = false
-    gui.Parent = playerGui
+    gui.IgnoreGuiInset = true
+    gui.Parent = pg
 
-    local reopenBtn = Instance.new("TextButton")
-    reopenBtn.Name = "ReopenButton"
-    reopenBtn.Size = UDim2.fromOffset(110, 32)
-    reopenBtn.Position = UDim2.fromOffset(30, 42)
-    reopenBtn.BackgroundColor3 = Color3.fromRGB(32, 36, 46)
-    reopenBtn.TextColor3 = Color3.fromRGB(255, 214, 90)
-    reopenBtn.Font = Enum.Font.GothamBold
-    reopenBtn.TextSize = 12
-    reopenBtn.Visible = false
-    reopenBtn.Parent = gui
-    Instance.new("UICorner", reopenBtn).CornerRadius = UDim.new(0, 6)
+    -- Nut mo lai gon tren goc tren trai, khong de len thanh hotbar duoi
+    local openBtn = Instance.new("TextButton")
+    openBtn.Size = UDim2.fromOffset(112, 28)
+    openBtn.Position = UDim2.fromOffset(120, 44)
+    openBtn.BackgroundColor3 = Color3.fromRGB(24, 28, 36)
+    openBtn.TextColor3 = Color3.fromRGB(255, 208, 72)
+    openBtn.Font = Enum.Font.GothamBold
+    openBtn.TextSize = 12
+    openBtn.Text = Config.MenuTitle
+    openBtn.Visible = false
+    openBtn.Parent = gui
+    Instance.new("UICorner", openBtn).CornerRadius = UDim.new(0, 6)
 
-    local frame = Instance.new("Frame")
-    frame.Name = "MainFrame"
-    frame.Size = UDim2.fromOffset(390, 470)
-    frame.Position = UDim2.fromOffset(30, 80)
-    frame.BackgroundColor3 = Color3.fromRGB(22, 24, 30)
-    frame.BorderSizePixel = 0
-    frame.Active = true
-    frame.Draggable = true
-    frame.Parent = gui
-    Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
+    -- Khung ngang gon de chừa chỗ cho hotbar duoi cung
+    local main = Instance.new("Frame")
+    main.Size = UDim2.fromOffset(520, 235)
+    main.Position = UDim2.fromOffset(145, 42)
+    main.BackgroundColor3 = Color3.fromRGB(18, 21, 28)
+    main.BorderSizePixel = 0
+    main.Active = true
+    main.Draggable = true
+    main.Parent = gui
+    Instance.new("UICorner", main).CornerRadius = UDim.new(0, 8)
 
-    local titleLabel = Instance.new("TextLabel")
-    titleLabel.Size = UDim2.new(1, -190, 0, 38)
-    titleLabel.Position = UDim2.fromOffset(12, 6)
-    titleLabel.BackgroundTransparency = 1
-    titleLabel.TextXAlignment = Enum.TextXAlignment.Left
-    titleLabel.Font = Enum.Font.GothamBold
-    titleLabel.TextSize = 18
-    titleLabel.TextColor3 = Color3.fromRGB(255, 214, 90)
-    titleLabel.Text = Config.MenuTitle
-    titleLabel.Parent = frame
+    local topBar = Instance.new("Frame")
+    topBar.Size = UDim2.new(1, 0, 0, 32)
+    topBar.BackgroundColor3 = Color3.fromRGB(27, 32, 42)
+    topBar.BorderSizePixel = 0
+    topBar.Parent = main
+    Instance.new("UICorner", topBar).CornerRadius = UDim.new(0, 8)
+
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(0, 140, 1, 0)
+    title.Position = UDim2.fromOffset(10, 0)
+    title.BackgroundTransparency = 1
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.Font = Enum.Font.GothamBold
+    title.TextSize = 14
+    title.TextColor3 = Color3.fromRGB(255, 208, 72)
+    title.Text = Config.MenuTitle
+    title.Parent = topBar
+
+    local statusLbl = Instance.new("TextLabel")
+    statusLbl.Size = UDim2.new(1, -260, 1, 0)
+    statusLbl.Position = UDim2.fromOffset(145, 0)
+    statusLbl.BackgroundTransparency = 1
+    statusLbl.TextXAlignment = Enum.TextXAlignment.Left
+    statusLbl.Font = Enum.Font.Gotham
+    statusLbl.TextSize = 11
+    statusLbl.TextColor3 = Color3.fromRGB(150, 225, 175)
+    statusLbl.Parent = topBar
 
     local langBtn = Instance.new("TextButton")
-    langBtn.Size = UDim2.fromOffset(78, 28)
-    langBtn.Position = UDim2.fromOffset(204, 11)
-    langBtn.BackgroundColor3 = Color3.fromRGB(45, 52, 68)
-    langBtn.Font = Enum.Font.GothamSemibold
+    langBtn.Size = UDim2.fromOffset(58, 22)
+    langBtn.Position = UDim2.new(1, -106, 0.5, -11)
+    langBtn.BackgroundColor3 = Color3.fromRGB(45, 54, 72)
+    langBtn.TextColor3 = Color3.fromRGB(240, 245, 255)
+    langBtn.Font = Enum.Font.GothamBold
     langBtn.TextSize = 11
-    langBtn.TextColor3 = Color3.fromRGB(240, 244, 255)
-    langBtn.Parent = frame
-    Instance.new("UICorner", langBtn).CornerRadius = UDim.new(0, 6)
+    langBtn.Parent = topBar
+    Instance.new("UICorner", langBtn).CornerRadius = UDim.new(0, 5)
 
     local hideBtn = Instance.new("TextButton")
-    hideBtn.Size = UDim2.fromOffset(88, 28)
-    hideBtn.Position = UDim2.fromOffset(288, 11)
-    hideBtn.BackgroundColor3 = Color3.fromRGB(62, 68, 84)
-    hideBtn.Font = Enum.Font.GothamSemibold
+    hideBtn.Size = UDim2.fromOffset(40, 22)
+    hideBtn.Position = UDim2.new(1, -44, 0.5, -11)
+    hideBtn.BackgroundColor3 = Color3.fromRGB(70, 76, 92)
+    hideBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    hideBtn.Font = Enum.Font.GothamBold
     hideBtn.TextSize = 11
-    hideBtn.TextColor3 = Color3.fromRGB(240, 244, 255)
-    hideBtn.Parent = frame
-    Instance.new("UICorner", hideBtn).CornerRadius = UDim.new(0, 6)
+    hideBtn.Parent = topBar
+    Instance.new("UICorner", hideBtn).CornerRadius = UDim.new(0, 5)
 
-    local statusLabel = Instance.new("TextLabel")
-    statusLabel.Size = UDim2.new(1, -24, 0, 24)
-    statusLabel.Position = UDim2.fromOffset(12, 44)
-    statusLabel.BackgroundTransparency = 1
-    statusLabel.TextXAlignment = Enum.TextXAlignment.Left
-    statusLabel.Font = Enum.Font.Gotham
-    statusLabel.TextSize = 12
-    statusLabel.TextColor3 = Color3.fromRGB(165, 225, 180)
-    statusLabel.Parent = frame
+    -- Thanh thu muc ngang (tabs)
+    local tabBar = Instance.new("Frame")
+    tabBar.Size = UDim2.new(1, -16, 0, 28)
+    tabBar.Position = UDim2.fromOffset(8, 36)
+    tabBar.BackgroundTransparency = 1
+    tabBar.Parent = main
 
-    local listHolder = Instance.new("ScrollingFrame")
-    listHolder.Size = UDim2.new(1, -24, 1, -118)
-    listHolder.Position = UDim2.fromOffset(12, 72)
-    listHolder.BackgroundTransparency = 1
-    listHolder.ScrollBarThickness = 4
-    listHolder.CanvasSize = UDim2.fromOffset(0, 520)
-    listHolder.Parent = frame
+    local tabLayout = Instance.new("UIListLayout")
+    tabLayout.FillDirection = Enum.FillDirection.Horizontal
+    tabLayout.Padding = UDim.new(0, 6)
+    tabLayout.Parent = tabBar
 
-    local layout = Instance.new("UIListLayout")
-    layout.Padding = UDim.new(0, 7)
-    layout.Parent = listHolder
+    local pages = {}
+    local tabButtons = {}
+    local activeTab = "Farm"
 
-    local toggleUpdaters = {}
-    local labelUpdaters = {}
+    local function createPage(name)
+        local p = Instance.new("ScrollingFrame")
+        p.Name = name
+        p.Size = UDim2.new(1, -16, 1, -72)
+        p.Position = UDim2.fromOffset(8, 68)
+        p.BackgroundTransparency = 1
+        p.ScrollBarThickness = 3
+        p.CanvasSize = UDim2.fromOffset(0, 170)
+        p.Visible = (name == activeTab)
+        p.Parent = main
 
-    local function makeToggle(configKey, localeKey)
-        local btn = Instance.new("TextButton")
-        btn.Size = UDim2.new(1, -8, 0, 34)
-        btn.Font = Enum.Font.GothamSemibold
-        btn.TextSize = 13
-        btn.TextColor3 = Color3.fromRGB(245, 245, 245)
-        btn.Parent = listHolder
-        Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
-
-        local function refresh()
-            local active = Config.Toggles[configKey]
-            btn.BackgroundColor3 = active and Color3.fromRGB(46, 138, 87) or Color3.fromRGB(36, 40, 50)
-            btn.Text = (active and "[ON] " or "[OFF] ") .. T(localeKey)
-        end
-
-        btn.MouseButton1Click:Connect(function()
-            Config.Toggles[configKey] = not Config.Toggles[configKey]
-            refresh()
-        end)
-
-        table.insert(toggleUpdaters, refresh)
-        refresh()
+        local l = Instance.new("UIListLayout")
+        l.Padding = UDim.new(0, 6)
+        l.Parent = p
+        pages[name] = p
+        return p
     end
 
-    local function makeInput(labelKey, initialText, onChanged)
+    local function selectTab(name)
+        activeTab = name
+        for k, p in pairs(pages) do
+            p.Visible = (k == name)
+        end
+        for k, b in pairs(tabButtons) do
+            b.BackgroundColor3 = (k == name) and Color3.fromRGB(48, 128, 92) or Color3.fromRGB(32, 37, 48)
+        end
+    end
+
+    local tabDefs = {
+        { id = "Farm", key = "TabFarm" },
+        { id = "CombatQuest", key = "TabCombatQuest" },
+        { id = "Shop", key = "TabShop" },
+        { id = "Config", key = "TabConfig" },
+    }
+
+    local refreshers = {}
+
+    for _, td in ipairs(tabDefs) do
+        createPage(td.id)
+        local tb = Instance.new("TextButton")
+        tb.Size = UDim2.fromOffset(121, 26)
+        tb.Font = Enum.Font.GothamBold
+        tb.TextSize = 11
+        tb.TextColor3 = Color3.fromRGB(240, 244, 250)
+        tb.Parent = tabBar
+        Instance.new("UICorner", tb).CornerRadius = UDim.new(0, 5)
+        tb.MouseButton1Click:Connect(function() selectTab(td.id) end)
+        tabButtons[td.id] = tb
+        table.insert(refreshers, function() tb.Text = T(td.key) end)
+    end
+
+    local function addToggle(page, key, lKey)
+        local b = Instance.new("TextButton")
+        b.Size = UDim2.new(1, -4, 0, 28)
+        b.Font = Enum.Font.GothamSemibold
+        b.TextSize = 12
+        b.TextColor3 = Color3.fromRGB(255, 255, 255)
+        b.Parent = page
+        Instance.new("UICorner", b).CornerRadius = UDim.new(0, 5)
+        local function upd()
+            local on = Config.Toggles[key]
+            b.BackgroundColor3 = on and Color3.fromRGB(44, 132, 84) or Color3.fromRGB(36, 41, 52)
+            b.Text = (on and "[ON] " or "[OFF] ") .. T(lKey)
+        end
+        b.MouseButton1Click:Connect(function()
+            Config.Toggles[key] = not Config.Toggles[key]
+            upd()
+        end)
+        table.insert(refreshers, upd)
+        upd()
+    end
+
+    local function addInput(page, lKey, initVal, cb)
         local row = Instance.new("Frame")
-        row.Size = UDim2.new(1, -8, 0, 48)
-        row.BackgroundColor3 = Color3.fromRGB(30, 34, 43)
-        row.Parent = listHolder
-        Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
+        row.Size = UDim2.new(1, -4, 0, 42)
+        row.BackgroundColor3 = Color3.fromRGB(28, 32, 41)
+        row.Parent = page
+        Instance.new("UICorner", row).CornerRadius = UDim.new(0, 5)
 
         local lbl = Instance.new("TextLabel")
-        lbl.Size = UDim2.new(1, -12, 0, 18)
-        lbl.Position = UDim2.fromOffset(6, 3)
+        lbl.Size = UDim2.new(1, -10, 0, 15)
+        lbl.Position = UDim2.fromOffset(6, 2)
         lbl.BackgroundTransparency = 1
         lbl.TextXAlignment = Enum.TextXAlignment.Left
         lbl.Font = Enum.Font.Gotham
-        lbl.TextSize = 11
-        lbl.TextColor3 = Color3.fromRGB(190, 198, 214)
+        lbl.TextSize = 10
+        lbl.TextColor3 = Color3.fromRGB(185, 195, 212)
         lbl.Parent = row
 
         local box = Instance.new("TextBox")
-        box.Size = UDim2.new(1, -12, 0, 22)
-        box.Position = UDim2.fromOffset(6, 22)
-        box.BackgroundColor3 = Color3.fromRGB(20, 23, 29)
+        box.Size = UDim2.new(1, -10, 0, 20)
+        box.Position = UDim2.fromOffset(6, 18)
+        box.BackgroundColor3 = Color3.fromRGB(18, 21, 27)
         box.TextColor3 = Color3.fromRGB(255, 255, 255)
         box.Font = Enum.Font.Gotham
-        box.TextSize = 12
+        box.TextSize = 11
         box.ClearTextOnFocus = false
-        box.Text = initialText
+        box.Text = initVal
         box.Parent = row
         Instance.new("UICorner", box).CornerRadius = UDim.new(0, 4)
-
-        box.FocusLost:Connect(function()
-            onChanged(box.Text)
-        end)
-
-        table.insert(labelUpdaters, function()
-            lbl.Text = T(labelKey)
-        end)
-        lbl.Text = T(labelKey)
+        box.FocusLost:Connect(function() cb(box.Text) end)
+        table.insert(refreshers, function() lbl.Text = T(lKey) end)
+        lbl.Text = T(lKey)
     end
 
-    makeToggle("AutoFarm", "AutoFarm")
-    makeToggle("AutoConvertOnFull", "AutoConvert")
-    makeToggle("AutoBoss", "AutoBoss")
-    makeToggle("AutoQuest", "AutoQuest")
-    makeToggle("AutoBuyItems", "AutoBuyItems")
-    makeToggle("AutoBuyEggs", "AutoBuyEggs")
+    -- Thu muc 1: Farm & Tui
+    addToggle(pages.Farm, "AutoFarm", "AutoFarm")
+    addToggle(pages.Farm, "AutoConvertOnFull", "AutoConvert")
+    addInput(pages.Farm, "FieldLabel", Config.Settings.SelectedField, function(t) Config.Settings.SelectedField = t end)
 
-    makeInput("FieldLabel", Config.Settings.SelectedField, function(txt)
-        Config.Settings.SelectedField = txt
-    end)
-    makeInput("BossLabel", Config.Settings.SelectedBoss, function(txt)
-        Config.Settings.SelectedBoss = txt
-    end)
-    makeInput("ItemsLabel", "", function(txt)
-        Config.Settings.SelectedItems = parseCsvList(txt)
-    end)
-    makeInput("EggsLabel", "", function(txt)
-        Config.Settings.SelectedEggs = parseCsvList(txt)
-    end)
+    -- Thu muc 2: Boss & Quest
+    addToggle(pages.CombatQuest, "AutoBoss", "AutoBoss")
+    addToggle(pages.CombatQuest, "AutoQuest", "AutoQuest")
+    addInput(pages.CombatQuest, "BossLabel", Config.Settings.SelectedBoss, function(t) Config.Settings.SelectedBoss = t end)
 
+    -- Thu muc 3: Mua Do & Trung
+    addToggle(pages.Shop, "AutoBuyItems", "AutoBuyItems")
+    addInput(pages.Shop, "ItemsLabel", "", function(t) Config.Settings.SelectedItems = parseCsv(t) end)
+    addToggle(pages.Shop, "AutoBuyEggs", "AutoBuyEggs")
+    addInput(pages.Shop, "EggsLabel", "", function(t) Config.Settings.SelectedEggs = parseCsv(t) end)
+
+    -- Thu muc 4: Cai Dat & Tat Tat Ca
     local stopBtn = Instance.new("TextButton")
-    stopBtn.Size = UDim2.new(1, -24, 0, 32)
-    stopBtn.Position = UDim2.fromOffset(12, 428)
+    stopBtn.Size = UDim2.new(1, -4, 0, 30)
     stopBtn.BackgroundColor3 = Color3.fromRGB(155, 48, 56)
-    stopBtn.Font = Enum.Font.GothamBold
-    stopBtn.TextSize = 13
     stopBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    stopBtn.Parent = frame
-    Instance.new("UICorner", stopBtn).CornerRadius = UDim.new(0, 6)
+    stopBtn.Font = Enum.Font.GothamBold
+    stopBtn.TextSize = 12
+    stopBtn.Parent = pages.Config
+    Instance.new("UICorner", stopBtn).CornerRadius = UDim.new(0, 5)
+    stopBtn.MouseButton1Click:Connect(function()
+        for k in pairs(Config.Toggles) do Config.Toggles[k] = false end
+        for _, fn in ipairs(refreshers) do fn() end
+    end)
+    table.insert(refreshers, function() stopBtn.Text = T("StopAll") end)
 
-    local function refreshAllLanguage()
+    local function refreshUI()
         langBtn.Text = T("LangBtn")
-        hideBtn.Text = T("ToggleHide")
-        reopenBtn.Text = T("ToggleShow")
-        stopBtn.Text = T("StopAll")
-        for _, fn in ipairs(toggleUpdaters) do
-            fn()
-        end
-        for _, fn in ipairs(labelUpdaters) do
-            fn()
-        end
+        hideBtn.Text = T("Hide")
+        openBtn.Text = T("Show")
+        for _, fn in ipairs(refreshers) do fn() end
     end
 
     hideBtn.MouseButton1Click:Connect(function()
-        frame.Visible = false
-        reopenBtn.Visible = true
+        main.Visible = false
+        openBtn.Visible = true
     end)
-
-    reopenBtn.MouseButton1Click:Connect(function()
-        frame.Visible = true
-        reopenBtn.Visible = false
+    openBtn.MouseButton1Click:Connect(function()
+        main.Visible = true
+        openBtn.Visible = false
     end)
-
     langBtn.MouseButton1Click:Connect(function()
         Config.Language = (Config.Language == "VI") and "EN" or "VI"
-        refreshAllLanguage()
+        refreshUI()
     end)
 
-    stopBtn.MouseButton1Click:Connect(function()
-        for k in pairs(Config.Toggles) do
-            Config.Toggles[k] = false
-        end
-        refreshAllLanguage()
-    end)
-
-    refreshAllLanguage()
+    selectTab(activeTab)
+    refreshUI()
 
     RunService.RenderStepped:Connect(function()
         if gui.Parent then
-            statusLabel.Text = T("StatusPrefix") .. StatusText
+            statusLbl.Text = T("Status") .. StatusText
         end
     end)
 end
 
-buildMenu()
+buildHorizontalTabbedUI()
